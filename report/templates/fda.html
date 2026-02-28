@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>nspect v2.5 — FDA Compliance Report</title>
+<style>
+  :root{
+    --critical:#dc2626;--high:#ea580c;--medium:#ca8a04;
+    --low:#16a34a;--info:#2563eb;--pass:#16a34a;--fail:#dc2626;
+    --bg:#0f172a;--surface:#1e293b;--border:#334155;
+    --text:#f1f5f9;--muted:#94a3b8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+       background:var(--bg);color:var(--text);line-height:1.6;padding:2rem}
+  /* ─── Header ─── */
+  .header{background:linear-gradient(135deg,#1e3a5f,#0f172a);
+          border:1px solid #1d4ed8;border-radius:12px;padding:2rem;
+          margin-bottom:2rem;text-align:center}
+  .header h1{font-size:2rem;color:#60a5fa;letter-spacing:2px}
+  .header .subtitle{color:var(--muted);margin-top:.5rem}
+  .meta{display:flex;gap:2rem;justify-content:center;margin-top:1rem;
+        flex-wrap:wrap}
+  .meta span{background:var(--surface);padding:.25rem .75rem;
+             border-radius:20px;font-size:.85rem;color:var(--muted)}
+  /* ─── Score ─── */
+  .score-card{background:var(--surface);border:1px solid var(--border);
+              border-radius:12px;padding:1.5rem;margin-bottom:2rem;
+              text-align:center}
+  .score-value{font-size:3.5rem;font-weight:700;margin:.5rem 0}
+  .score-bar-wrap{background:#0f172a;border-radius:4px;height:12px;
+                  overflow:hidden;margin:.75rem auto;max-width:400px}
+  .score-bar{height:100%;border-radius:4px;transition:width .6s ease}
+  /* ─── Severity Cards ─── */
+  .sev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+            gap:1rem;margin-bottom:2rem}
+  .sev-card{background:var(--surface);border-radius:10px;padding:1.25rem;
+            text-align:center;border-top:4px solid currentColor}
+  .sev-card .count{font-size:2.2rem;font-weight:700}
+  .sev-card .label{font-size:.75rem;text-transform:uppercase;
+                   letter-spacing:1px;color:var(--muted)}
+  /* ─── Tables ─── */
+  .section{background:var(--surface);border:1px solid var(--border);
+           border-radius:10px;padding:1.5rem;margin-bottom:2rem}
+  .section h2{font-size:1.1rem;text-transform:uppercase;letter-spacing:1px;
+               color:#60a5fa;border-bottom:1px solid var(--border);
+               padding-bottom:.75rem;margin-bottom:1rem}
+  table{width:100%;border-collapse:collapse;font-size:.87rem}
+  th{text-align:left;padding:.6rem .8rem;background:#0f172a;
+     color:var(--muted);font-weight:600;font-size:.75rem;
+     text-transform:uppercase;letter-spacing:.5px}
+  td{padding:.6rem .8rem;border-bottom:1px solid var(--border)}
+  tr:last-child td{border-bottom:none}
+  /* ─── Badges ─── */
+  .badge{display:inline-block;padding:.15rem .55rem;border-radius:4px;
+         font-size:.75rem;font-weight:600;text-transform:uppercase}
+  .badge-critical{background:#450a0a;color:#fca5a5}
+  .badge-high    {background:#431407;color:#fdba74}
+  .badge-medium  {background:#422006;color:#fde68a}
+  .badge-low     {background:#052e16;color:#86efac}
+  .badge-info    {background:#1e3a5f;color:#93c5fd}
+  .badge-pass    {background:#052e16;color:#86efac}
+  .badge-fail    {background:#450a0a;color:#fca5a5}
+  .badge-skip    {background:#1e293b;color:#94a3b8}
+  /* ─── Compliance table ─── */
+  .ctrl-pass{color:#86efac}
+  .ctrl-fail{color:#fca5a5}
+  .ctrl-skip{color:#94a3b8}
+  /* ─── Footer ─── */
+  .footer{text-align:center;color:var(--muted);font-size:.8rem;
+          margin-top:3rem;padding-top:1rem;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🛡️ NSPECT v2.5</h1>
+  <div class="subtitle">FDA 21 CFR Part 11 Compliance Report</div>
+  <div class="meta">
+    <span>🎯 {{ target }}</span>
+    <span>📅 {{ date }}</span>
+    <span>⏱ {{ duration }}</span>
+    <span>📋 Framework: FDA</span>
+  </div>
+</div>
+
+<!-- Score -->
+<div class="score-card">
+  <div style="color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:1px">
+    Overall Security Score
+  </div>
+  <div class="score-value" style="color:{{ score_color }}">{{ score }}/100</div>
+  <div style="color:var(--muted)">Grade: <strong>{{ grade }}</strong></div>
+  <div class="score-bar-wrap">
+    <div class="score-bar" style="width:{{ score }}%;background:{{ score_color }}"></div>
+  </div>
+  <div style="margin-top:.5rem;color:var(--muted);font-style:italic;font-size:.9rem">
+    Your application is protected against approximately {{ score }}% of known attack vectors.
+  </div>
+</div>
+
+<!-- Severity Cards -->
+<div class="sev-grid">
+  <div class="sev-card" style="color:var(--critical)">
+    <div class="count">{{ critical }}</div>
+    <div class="label">Critical</div>
+  </div>
+  <div class="sev-card" style="color:var(--high)">
+    <div class="count">{{ high }}</div>
+    <div class="label">High</div>
+  </div>
+  <div class="sev-card" style="color:var(--medium)">
+    <div class="count">{{ medium }}</div>
+    <div class="label">Medium</div>
+  </div>
+  <div class="sev-card" style="color:var(--low)">
+    <div class="count">{{ low }}</div>
+    <div class="label">Low</div>
+  </div>
+  <div class="sev-card" style="color:var(--info)">
+    <div class="count">{{ info_count }}</div>
+    <div class="label">Info</div>
+  </div>
+</div>
+
+<!-- Findings Table -->
+<div class="section">
+  <h2>Findings</h2>
+  <table>
+    <tr>
+      <th>Task</th><th>Name</th><th>Status</th>
+      <th>Severity</th><th>CVSS</th><th>Finding</th>
+    </tr>
+    {{ findings_rows }}
+  </table>
+</div>
+
+<!-- FDA Compliance Checklist -->
+<div class="section">
+  <h2>FDA 21 CFR Part 11 — Control Checklist</h2>
+  <table>
+    <tr>
+      <th>Control ID</th><th>Control Name</th><th>Tasks</th><th>Result</th>
+    </tr>
+    {{ fda_rows }}
+  </table>
+</div>
+
+<!-- Remediation Priority Matrix -->
+<div class="section">
+  <h2>Remediation Priority Matrix</h2>
+  <table>
+    <tr>
+      <th>Priority</th><th>Task</th><th>Finding</th><th>Recommendation</th>
+    </tr>
+    {{ remediation_rows }}
+  </table>
+</div>
+
+<div class="footer">
+  Generated by <strong>nspect v2.5</strong> — Built to protect, never to harm.
+  Making the world safer, one scan at a time. |
+  Author: Sultan Umar Cheema (@SultanUmarCheema)
+</div>
+</body>
+</html>

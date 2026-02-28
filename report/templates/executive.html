@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>nspect v2.5 — Executive Summary</title>
+<style>
+  :root{--bg:#0f172a;--surface:#1e293b;--border:#334155;--text:#f1f5f9;--muted:#94a3b8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+       background:var(--bg);color:var(--text);padding:3rem;line-height:1.7;
+       max-width:900px;margin:0 auto}
+  .cover{text-align:center;padding:4rem 2rem;border:1px solid #1d4ed8;
+         border-radius:16px;margin-bottom:3rem;
+         background:linear-gradient(180deg,#0c1a3a,#0f172a)}
+  .cover .logo{font-size:3rem;margin-bottom:1rem}
+  .cover h1{font-size:2.2rem;color:#60a5fa;letter-spacing:2px}
+  .cover .sub{font-size:1.1rem;color:var(--muted);margin:.5rem 0 2rem}
+  .cover .meta{display:flex;gap:2rem;justify-content:center;flex-wrap:wrap}
+  .cover .meta div{background:#1e293b;padding:.5rem 1.25rem;border-radius:8px;font-size:.9rem}
+  .cover .meta div strong{color:#60a5fa}
+  .scorecard{text-align:center;background:var(--surface);border:1px solid var(--border);
+             border-radius:12px;padding:2.5rem;margin-bottom:2rem}
+  .score-big{font-size:5rem;font-weight:700;line-height:1}
+  .grade-badge{display:inline-block;padding:.5rem 1.5rem;border-radius:8px;
+               font-size:1.5rem;font-weight:700;margin-top:.5rem}
+  .bar-outer{background:#0f172a;border-radius:6px;height:16px;
+             max-width:500px;margin:1.5rem auto;overflow:hidden}
+  .bar-inner{height:100%;border-radius:6px}
+  .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;margin-bottom:2rem}
+  .kpi{background:var(--surface);border:1px solid var(--border);
+       border-radius:10px;padding:1.5rem}
+  .kpi h3{color:#60a5fa;font-size:.85rem;text-transform:uppercase;
+          letter-spacing:1px;margin-bottom:.75rem}
+  .kpi .val{font-size:1.8rem;font-weight:700}
+  .kpi p{color:var(--muted);font-size:.85rem;margin-top:.25rem}
+  .section{background:var(--surface);border:1px solid var(--border);
+           border-radius:10px;padding:1.5rem;margin-bottom:2rem}
+  .section h2{color:#60a5fa;font-size:1rem;text-transform:uppercase;
+              letter-spacing:1px;margin-bottom:1rem;
+              border-bottom:1px solid var(--border);padding-bottom:.5rem}
+  ul{list-style:none;padding:0}
+  ul li{padding:.4rem 0;border-bottom:1px solid var(--border);font-size:.9rem}
+  ul li:last-child{border-bottom:none}
+  ul li::before{content:"→ ";color:#60a5fa}
+  .finding-critical{color:#fca5a5}
+  .finding-high    {color:#fdba74}
+  .finding-medium  {color:#fde68a}
+  .finding-low     {color:#86efac}
+  .reco-box{background:#0c1a3a;border:1px solid #1d4ed8;border-radius:8px;
+            padding:1.25rem;margin-bottom:1rem}
+  .reco-box h4{color:#60a5fa;margin-bottom:.5rem;font-size:.9rem}
+  .reco-box p{color:var(--muted);font-size:.87rem}
+  .next-steps{background:linear-gradient(135deg,#052e16,#0f172a);
+              border:1px solid #16a34a;border-radius:10px;padding:1.5rem;
+              margin-bottom:2rem}
+  .next-steps h2{color:#86efac}
+  .attestation{text-align:center;padding:2rem;border:1px dashed var(--border);
+               border-radius:8px;color:var(--muted);font-size:.85rem}
+  .footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:3rem;
+          padding-top:1rem;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<div class="cover">
+  <div class="logo">🛡️</div>
+  <h1>NSPECT v2.5</h1>
+  <div class="sub">World Defender Edition — Executive Security Report</div>
+  <div class="meta">
+    <div><strong>Target</strong><br>{{ target }}</div>
+    <div><strong>Assessment Date</strong><br>{{ date }}</div>
+    <div><strong>Assessor</strong><br>{{ assessor }}</div>
+    <div><strong>Scope</strong><br>{{ scope }}</div>
+  </div>
+</div>
+
+<!-- Score -->
+<div class="scorecard">
+  <div style="color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-size:.85rem">
+    Overall Security Posture
+  </div>
+  <div class="score-big" style="color:{{ score_color }}">{{ score }}</div>
+  <div style="color:var(--muted)">/100</div>
+  <div class="grade-badge" style="background:{{ grade_bg }};color:{{ score_color }}">
+    Grade: {{ grade }}
+  </div>
+  <div class="bar-outer">
+    <div class="bar-inner" style="width:{{ score }}%;background:{{ score_color }}"></div>
+  </div>
+  <div style="color:var(--muted);font-style:italic">
+    This application is protected against approximately {{ score }}% of known attack vectors.
+  </div>
+</div>
+
+<!-- KPIs -->
+<div class="kpi-grid">
+  <div class="kpi">
+    <h3>Vulnerabilities Found</h3>
+    <div class="val" style="color:#fca5a5">{{ total_findings }}</div>
+    <p>{{ critical }} Critical · {{ high }} High · {{ medium }} Medium · {{ low }} Low</p>
+  </div>
+  <div class="kpi">
+    <h3>Tasks Completed</h3>
+    <div class="val" style="color:#86efac">{{ tasks_passed }}/{{ total_tasks }}</div>
+    <p>{{ tasks_passed }} passed · {{ tasks_failed }} failed · {{ tasks_skipped }} skipped</p>
+  </div>
+  <div class="kpi">
+    <h3>OWASP Coverage</h3>
+    <div class="val" style="color:#a5b4fc">{{ owasp_pct }}%</div>
+    <p>Top 10 Web + Top 10 API assessed</p>
+  </div>
+  <div class="kpi">
+    <h3>Defense Score</h3>
+    <div class="val" style="color:{{ defense_color }}">{{ defense_score }}/100</div>
+    <p>WAF · Rate Limiting · Account Lockout</p>
+  </div>
+</div>
+
+<!-- Critical Findings -->
+{% if critical_findings %}
+<div class="section">
+  <h2>🚨 Critical & High Findings</h2>
+  <ul>
+    {{ critical_items }}
+  </ul>
+</div>
+{% endif %}
+
+<!-- Recommendations -->
+<div class="section">
+  <h2>Top Recommendations</h2>
+  {{ recommendation_boxes }}
+</div>
+
+<!-- Next Steps -->
+<div class="next-steps">
+  <h2>✅ Next Steps</h2>
+  <ul style="margin-top:1rem">
+    <li>Remediate all CRITICAL findings within 24 hours</li>
+    <li>Address HIGH findings within 7 days</li>
+    <li>Fix MEDIUM findings within 30 days</li>
+    <li>Schedule a retest after all P1 remediations are complete</li>
+    <li>Schedule quarterly security assessments</li>
+  </ul>
+</div>
+
+<!-- Attestation -->
+<div class="attestation">
+  This assessment was conducted with explicit written authorization.<br>
+  All findings have been disclosed to the target organization for remediation.<br>
+  <strong>nspect v2.5 — Built to protect, never to harm.</strong>
+</div>
+
+<div class="footer">
+  <strong>nspect v2.5 World Defender Edition</strong><br>
+  Making the world safer, one scan at a time. |
+  Author: Sultan Umar Cheema (@SultanUmarCheema)
+</div>
+</body>
+</html>
